@@ -1,0 +1,75 @@
+services:
+  anomaly-detection:
+    build:
+      context: ./services/anomaly-detection
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./services/anomaly-detection/models:/app/models
+    restart: unless-stopped
+
+  forecasting:
+    build:
+      context: ./services/forecasting
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+
+  incident-copilot:
+    build:
+      context: ./services/incident-copilot
+    ports:
+      - "8003:8003"
+    environment:
+      # Optional. If unset, the service runs in mock mode automatically.
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    restart: unless-stopped
+
+  orchestrator:
+    build:
+      context: ./services/orchestrator
+    ports:
+      - "8000:8000"
+    environment:
+      - ANOMALY_DETECTION_URL=http://anomaly-detection:8001
+      - FORECASTING_URL=http://forecasting:8002
+      - INCIDENT_COPILOT_URL=http://incident-copilot:8003
+    depends_on:
+      - anomaly-detection
+      - forecasting
+      - incident-copilot
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    depends_on:
+      - anomaly-detection
+      - forecasting
+      - incident-copilot
+      - orchestrator
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+networks:
+  default:
+    name: aisre-platform

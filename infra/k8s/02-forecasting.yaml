@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forecasting
+  namespace: aisre-platform
+  labels:
+    app.kubernetes.io/name: forecasting
+    app.kubernetes.io/part-of: aisre-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: forecasting
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: forecasting
+    spec:
+      containers:
+        - name: forecasting
+          image: aisre-platform/forecasting:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8002
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forecasting
+  namespace: aisre-platform
+  labels:
+    app.kubernetes.io/name: forecasting
+spec:
+  selector:
+    app.kubernetes.io/name: forecasting
+  ports:
+    - name: http
+      port: 8002
+      targetPort: http

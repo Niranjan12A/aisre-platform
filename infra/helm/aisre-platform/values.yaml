@@ -1,0 +1,70 @@
+# Default values for the aisre-platform Helm chart.
+
+namespace: aisre-platform
+
+image:
+  registry: ""            # e.g. "ghcr.io/niranjan12a" — left empty for local/kind builds
+  pullPolicy: IfNotPresent
+  tag: latest
+
+anomalyDetection:
+  name: anomaly-detection
+  replicas: 2
+  port: 8001
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+forecasting:
+  name: forecasting
+  replicas: 2
+  port: 8002
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+incidentCopilot:
+  name: incident-copilot
+  replicas: 2
+  port: 8003
+  # ANTHROPIC_API_KEY is read from a Secret, never set directly in values.yaml.
+  # Create it with:
+  #   kubectl create secret generic aisre-anthropic-secret \
+  #     --namespace aisre-platform \
+  #     --from-literal=ANTHROPIC_API_KEY=sk-ant-...
+  existingSecretName: aisre-anthropic-secret
+  existingSecretKey: ANTHROPIC_API_KEY
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+orchestrator:
+  name: orchestrator
+  replicas: 2
+  port: 8000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+ingress:
+  enabled: false
+  className: nginx
+  host: aisre-platform.local
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2

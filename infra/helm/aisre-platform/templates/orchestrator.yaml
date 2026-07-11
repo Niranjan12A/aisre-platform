@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.orchestrator.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.orchestrator.name }}
+    {{- include "aisre-platform.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.orchestrator.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.orchestrator.name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.orchestrator.name }}
+    spec:
+      containers:
+        - name: {{ .Values.orchestrator.name }}
+          image: {{ include "aisre-platform.image" (dict "name" .Values.orchestrator.name "Values" .Values) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.orchestrator.port }}
+          env:
+            - name: ANOMALY_DETECTION_URL
+              value: "http://{{ .Values.anomalyDetection.name }}:{{ .Values.anomalyDetection.port }}"
+            - name: FORECASTING_URL
+              value: "http://{{ .Values.forecasting.name }}:{{ .Values.forecasting.port }}"
+            - name: INCIDENT_COPILOT_URL
+              value: "http://{{ .Values.incidentCopilot.name }}:{{ .Values.incidentCopilot.port }}"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.orchestrator.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.orchestrator.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.orchestrator.name }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ .Values.orchestrator.name }}
+  ports:
+    - name: http
+      port: {{ .Values.orchestrator.port }}
+      targetPort: http

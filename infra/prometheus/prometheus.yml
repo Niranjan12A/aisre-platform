@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "anomaly-detection"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["anomaly-detection:8001"]
+        labels:
+          service: anomaly-detection
+
+  - job_name: "forecasting"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["forecasting:8002"]
+        labels:
+          service: forecasting
+
+  - job_name: "incident-copilot"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["incident-copilot:8003"]
+        labels:
+          service: incident-copilot
+
+  - job_name: "orchestrator"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["orchestrator:8000"]
+        labels:
+          service: orchestrator
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

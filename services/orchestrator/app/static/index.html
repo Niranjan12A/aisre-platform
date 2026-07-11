@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AISRE Platform — Live Demo Dashboard</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">AISRE</span>
+        <span class="brand-sub">AI Site Reliability Engineering Platform</span>
+      </div>
+      <div class="topbar-note">All data on this page is <strong>synthetic / simulated</strong> for demo purposes.</div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="control-panel">
+      <h1>Trigger a demo incident scenario</h1>
+      <p class="lede">
+        Pick a synthetic scenario below. The orchestrator will call the
+        anomaly-detection service, then the forecasting service, then the
+        incident copilot &mdash; in sequence &mdash; and render the unified
+        pipeline result.
+      </p>
+      <div class="control-row" id="scenario-buttons">
+        <!-- populated by JS -->
+      </div>
+      <div class="control-row control-row-secondary">
+        <label class="checkbox">
+          <input type="checkbox" id="mock-copilot" />
+          Force incident-copilot mock mode
+        </label>
+        <span id="run-status" class="run-status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="pipeline-track" id="pipeline-track" hidden>
+      <div class="stage-chip" data-stage="anomaly-detection">
+        <span class="stage-dot"></span>
+        <span class="stage-label">Anomaly Detection</span>
+        <span class="stage-latency"></span>
+      </div>
+      <div class="stage-arrow">&rarr;</div>
+      <div class="stage-chip" data-stage="forecasting">
+        <span class="stage-dot"></span>
+        <span class="stage-label">Forecasting</span>
+        <span class="stage-latency"></span>
+      </div>
+      <div class="stage-arrow">&rarr;</div>
+      <div class="stage-chip" data-stage="incident-copilot">
+        <span class="stage-dot"></span>
+        <span class="stage-label">Incident Copilot</span>
+        <span class="stage-latency"></span>
+      </div>
+    </section>
+
+    <section class="results-grid" id="results-grid" hidden>
+      <article class="card" id="card-anomaly">
+        <header class="card-header">
+          <h2>Anomaly Detection</h2>
+          <span class="badge" id="anomaly-badge">&mdash;</span>
+        </header>
+        <div class="card-body" id="anomaly-body"></div>
+      </article>
+
+      <article class="card" id="card-forecast">
+        <header class="card-header">
+          <h2>Capacity Forecast</h2>
+          <span class="badge" id="forecast-badge">&mdash;</span>
+        </header>
+        <div class="card-body" id="forecast-body"></div>
+      </article>
+
+      <article class="card card-wide" id="card-copilot">
+        <header class="card-header">
+          <h2>Incident Copilot Analysis</h2>
+          <span class="badge" id="copilot-badge">&mdash;</span>
+        </header>
+        <div class="card-body" id="copilot-body"></div>
+      </article>
+    </section>
+
+    <section class="raw-panel" id="raw-panel" hidden>
+      <details>
+        <summary>Raw pipeline JSON response</summary>
+        <pre id="raw-json"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>
+      AISRE Platform &mdash; open-source portfolio project. Anomaly detection
+      (scikit-learn IsolationForest), forecasting (statsmodels Holt-Winters),
+      and incident analysis (Anthropic Claude, model <code>claude-sonnet-5</code>)
+      are demonstrated with fully synthetic infrastructure data.
+    </p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

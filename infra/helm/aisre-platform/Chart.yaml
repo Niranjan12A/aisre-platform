@@ -1,0 +1,16 @@
+apiVersion: v2
+name: aisre-platform
+description: A Helm chart for the AISRE (AI Site Reliability Engineering) platform — anomaly detection, forecasting, incident copilot, and orchestrator services.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - sre
+  - observability
+  - ai
+  - anomaly-detection
+  - forecasting
+  - llm
+maintainers:
+  - name: AISRE Platform Maintainers
+home: https://github.com/Niranjan12A/aisre-platform

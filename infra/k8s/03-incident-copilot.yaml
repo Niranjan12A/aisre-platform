@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incident-copilot
+  namespace: aisre-platform
+  labels:
+    app.kubernetes.io/name: incident-copilot
+    app.kubernetes.io/part-of: aisre-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: incident-copilot
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: incident-copilot
+    spec:
+      containers:
+        - name: incident-copilot
+          image: aisre-platform/incident-copilot:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8003
+          env:
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aisre-anthropic-secret
+                  key: ANTHROPIC_API_KEY
+                  optional: true # service runs in mock mode if not set
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: incident-copilot
+  namespace: aisre-platform
+  labels:
+    app.kubernetes.io/name: incident-copilot
+spec:
+  selector:
+    app.kubernetes.io/name: incident-copilot
+  ports:
+    - name: http
+      port: 8003
+      targetPort: http
+---
+# Placeholder Secret so the Deployment above can reference it via `optional: true`.
+# In a real environment, create this secret out-of-band (kubectl create secret ...)
+# with the real ANTHROPIC_API_KEY. Never commit real keys to source control.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aisre-anthropic-secret
+  namespace: aisre-platform
+type: Opaque
+stringData:
+  ANTHROPIC_API_KEY: ""
